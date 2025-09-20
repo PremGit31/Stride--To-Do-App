@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:Stride/login_screen.dart';
 import 'package:uuid/uuid.dart';
+import 'package:Stride/widgets/home_appbar.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -33,24 +34,6 @@ class _HomeScreenState extends State<HomeScreen> {
     // getTodo(); // Refresh the todo list after adding a new task
   }
 
-  // getTodo() async{
-  //   try{
-  //     tasks.clear(); // Clear the existing tasks list
-  //     QuerySnapshot<Map<String, dynamic>> task = await db
-  //       .collection('users')
-  //       .doc(FirebaseAuth.instance.currentUser?.uid)
-  //       .collection('todos')
-  //       .get();
-  //     print(task.docs.length);
-  //     for(var element in task.docs){
-  //       Map<String,dynamic> taskName = element.data();
-  //       tasks.add(taskName); // Add each task to the tasks list
-  //     } // Fetch the todo items from Firestore
-  //     setState(() {});
-  //   } catch (e) {
-  //     print('Tasks empty: $e'); // Handle any errors that occur during fetching
-  //   }
-  // }
 
   editTask(String editedTask, String id) async {
     QuerySnapshot<Map<String, dynamic>> doc = await db
@@ -110,47 +93,19 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: const Color.fromARGB(255, 251, 219, 177),
-        leading: IconButton(
-          onPressed: () {
-            Navigator.pushNamed(context, '/profile'); // Navigate to the profile screen
-          },
-          icon: const Icon(Icons.person, color: Colors.black),
-        ),
-        centerTitle: true,
-        title: const Text('My To-dos', style: TextStyle(
-          color: Colors.black,
-          fontSize: 20.0,
-          fontWeight: FontWeight.bold,
-        ),),
-        actions: [
-          IconButton(onPressed: () {
-            showDialog(
-              context: context,
-              builder: (context) => AlertDialog(
-                title: Text('Logout', style: TextStyle(fontSize: 18.0)),
-                content: Text('Do you want to logout?\nYour tasks will be saved.'),
-                actions: [
-                  TextButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
-                    child: Text('No', style: TextStyle(color: Colors.red)),
-                  ),
-                  ElevatedButton(
-                    onPressed: () {
-                      logout(); // Call the logout method
-                    },
-                    child: Text('Yes'),
-                  ),
-                ],
-              )
-            );
-          },
-          icon: const Icon(Icons.logout, color: Colors.black)),
-        ],
-      ),
+      appBar: HomeAppBar(
+      onProfileTap: () {
+        Navigator.pushNamed(context, '/profile');
+      },
+      onLogout: () async {
+        await FirebaseAuth.instance.signOut();
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (context) => const LoginScreen()),
+          (val) => false,
+        );
+      },
+    ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           showDialog(context: context, builder: (context) => AlertDialog(
